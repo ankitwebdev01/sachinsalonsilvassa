@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { VisitReward } from "@/lib/visit-reward";
 import hairCourseSrc from "@/assets/academy-hair-foundation.jpg";
 import beautyCourseSrc from "@/assets/academy-beauty-professional.jpg";
 import artistCourseSrc from "@/assets/academy-complete-artist.jpg";
@@ -18,11 +19,12 @@ export type Review = { quote: string; author: string };
 export type Faq = { question: string; answer: string };
 export type Pages = { about: string; summary: string; membership: string };
 export type Appearance = { theme: "gold" | "rose"; logoUrl: string; instagramUrl: string; facebookUrl: string; membershipImageUrl?: string; announcement?: string; showAnnouncement?: boolean };
-export type ContentMap = { business: Business; appearance: Appearance; services: Service[]; products: Product[]; offers: Offer[]; membershipPlans: Plan[]; academyPlans: Plan[]; gallery: GalleryItem[]; reviews: Review[]; faqs: Faq[]; pages: Pages; stylists: { name: string; imageUrl: string; specialty: string }[]; messageTemplates: { name: string; text: string }[] };
+export type ContentMap = { business: Business; appearance: Appearance; visitReward: VisitReward; services: Service[]; products: Product[]; offers: Offer[]; membershipPlans: Plan[]; academyPlans: Plan[]; gallery: GalleryItem[]; reviews: Review[]; faqs: Faq[]; pages: Pages; stylists: { name: string; imageUrl: string; specialty: string }[]; messageTemplates: { name: string; text: string }[] };
 
 export const defaults: ContentMap = {
   business: { name: "Sachin Family Saloon", address: "City Center, Silvassa - Vapi Rd, opp. Union Bank of India, Amli Industrial Estate, Silvassa, Dadra and Nagar Haveli and Daman and Diu 396230", phone: "+919173414508", displayPhone: "091734 14508", email: "sachinsfamilysaloonsilvass@gmail.com", rating: "5.0", reviewCount: 345, hours: "Monday–Sunday · 9:00 AM–10:00 PM" },
   appearance: { theme: "gold", logoUrl: "", instagramUrl: "", facebookUrl: "" },
+  visitReward: { visitsRequired: 6, discountPercent: 10 },
   stylists: [],
   messageTemplates: [{ name: "Appointment confirmation", text: "Hello! Your appointment at Sachin Family Saloon is confirmed for [date and time]. We look forward to seeing you." }, { name: "Festival greeting", text: "Happy [festival] from Sachin Family Saloon! Message us for our current festive offers." }, { name: "Thank you", text: "Thank you for visiting Sachin Family Saloon! We hope you enjoyed your visit. We would love your feedback on Google." }],
   services: [
@@ -103,6 +105,7 @@ export async function loadContent(): Promise<ContentMap> {
     if (!(row.content_key in output)) continue;
     if (row.content_key === "business") output.business = { ...defaults.business, ...(row.content as Partial<Business>), name: "Sachin Family Saloon" };
     else if (row.content_key === "appearance") output.appearance = { ...defaults.appearance, ...(row.content as Partial<Appearance>) };
+    else if (row.content_key === "visitReward") output.visitReward = { ...defaults.visitReward, ...(row.content as Partial<VisitReward>) };
     else if (row.content_key === "academyPlans" && Array.isArray(row.content)) {
       output.academyPlans = row.content.flatMap((value, index) => {
         if (!value || typeof value !== "object" || Array.isArray(value)) return [];

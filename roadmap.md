@@ -44,3 +44,5 @@
 - [ ] Keep owner Google/email sessions remembered on the same browser and make signed-in admin access return cleanly
 - [ ] Add the Shop Products showcase immediately after Top Picks, linked to the full product catalogue and enquiries
 - [ ] Include customer profile support in the authentication design, as requested
+- [ ] Explain the December 15 Maps billing change and switch the salon map to a free, fair-use OpenStreetMap view
+- [ ] Add an editable visit-reward offer to the Membership section; confirm reward percentage and visit count

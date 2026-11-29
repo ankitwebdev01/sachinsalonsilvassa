@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { defaults, galleryOccasions, loadContent, saveContent, type ContentMap } from "@/lib/salon";
+import { isValidVisitReward } from "@/lib/visit-reward";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Admin Dashboard | Sachin Family Saloon" }, { name: "description", content: "Manage Sachin Family Saloon content, prices and sales." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Salon Admin Dashboard" }, { property: "og:description", content: "Private salon management." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -38,6 +39,7 @@ const lists: Record<string, { label: string; item: string; max?: number; fields:
 };
 const objects: Record<string, { label: string; fields: Field[] }> = {
   business: { label: "Business details", fields: [{ key: "name", label: "Business name" }, { key: "hours", label: "Opening hours" }, { key: "address", label: "Address", wide: true }, { key: "phone", label: "WhatsApp number" }, { key: "displayPhone", label: "Displayed phone" }, { key: "email", label: "Contact email" }, { key: "rating", label: "Google rating" }, { key: "reviewCount", label: "Google review count", kind: "number" }] },
+  visitReward: { label: "Visit rewards", fields: [{ key: "visitsRequired", label: "Completed visits needed", kind: "number" }, { key: "discountPercent", label: "Reward discount (%)", kind: "number" }] },
   appearance: { label: "Colours & logo", fields: [{ key: "theme", label: "Website colours", kind: "select", options: ["gold", "rose"] }, { key: "logoUrl", label: "Website logo (header, footer and sign-in)", kind: "image", wide: true }, { key: "membershipImageUrl", label: "Membership overview photo", kind: "image", wide: true }, { key: "showAnnouncement", label: "Show website announcement", kind: "toggle" }, { key: "announcement", label: "Announcement", kind: "textarea", wide: true }, { key: "instagramUrl", label: "Instagram profile URL", kind: "url" }, { key: "facebookUrl", label: "Facebook page URL", kind: "url" }] },
   pages: { label: "Page text", fields: [{ key: "about", label: "About the salon", kind: "textarea", wide: true }, { key: "summary", label: "Summary", kind: "textarea", wide: true }, { key: "membership", label: "Membership note", kind: "textarea", wide: true }] },
 };
@@ -74,6 +76,10 @@ function Dashboard() {
   async function save() {
     const def = lists[active];
     if (active === "academyPlans" && (draft as Row[]).some((p) => !p["imageUrl"])) { setStatus("Every Academy course needs a photo."); return; }
+    if (active === "visitReward") {
+      const row = draft as Row;
+      if (!isValidVisitReward({ visitsRequired: Number(row["visitsRequired"]), discountPercent: Number(row["discountPercent"]) })) { setStatus("Enter a whole number of visits and a discount from 1% to 100%."); return; }
+    }
     try { await saveContent(active as keyof ContentMap, draft as never); setContent({ ...content, [active]: draft }); setStatus(`${def?.label ?? objects[active]?.label ?? ""} saved.`); }
     catch (e) { setStatus(e instanceof Error ? e.message : "Could not save."); }
   }

@@ -15,7 +15,20 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const content = useSalonContent();
   const { business, appearance } = content;
   const [admin, setAdmin] = useState(false);
-  useEffect(() => { supabase.auth.getUser().then(async ({ data: { user } }) => { if (!user) return; const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle(); setAdmin(Boolean(data)); }); }, []);
+  const [signedIn, setSignedIn] = useState(false);
+  const accountPath = admin ? "/dashboard" as const : signedIn ? "/account" as const : "/auth" as const;
+  const accountLabel = admin ? "Dashboard" : signedIn ? "My account" : "Account";
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!active) return;
+      setSignedIn(Boolean(user));
+      if (!user) { setAdmin(false); return; }
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
+      if (active) setAdmin(Boolean(data));
+    });
+    return () => { active = false; };
+  }, []);
   useEffect(() => { const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]'); const old = icon?.href; if (icon && appearance.logoUrl) icon.href = appearance.logoUrl; return () => { if (icon && old) icon.href = old; }; }, [appearance.logoUrl]);
   const displayLogo = appearance.logoUrl.trim() || logo.url;
   return <div data-theme={appearance.theme} className="min-h-screen min-w-0 bg-background text-foreground">
@@ -31,11 +44,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="ml-auto hidden items-center gap-4 lg:flex">
           <span className="flex max-w-48 items-center gap-2 truncate text-xs text-muted-foreground"><MapPin className="h-4 w-4 text-primary" />Silvassa 396230</span>
+          <Button asChild size="sm" variant="outline"><Link to={accountPath}>{accountLabel}</Link></Button>
           <Button asChild size="sm"><a href={whatsappUrl()} target="_blank" rel="noreferrer"><MessageCircle />Book now</a></Button>
         </div>
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</Button>
       </div>
-      {open && <nav className="border-t border-border bg-background px-4 py-4 lg:hidden">{nav.map(([label, to]) => <Link key={to} to={to} onClick={() => setOpen(false)} className="block border-b border-border py-3 text-sm font-semibold">{label}</Link>)}</nav>}
+      {open && <nav className="border-t border-border bg-background px-4 py-4 lg:hidden">{nav.map(([label, to]) => <Link key={to} to={to} onClick={() => setOpen(false)} className="block border-b border-border py-3 text-sm font-semibold">{label}</Link>)}<Link to={accountPath} onClick={() => setOpen(false)} className="block border-b border-border py-3 text-sm font-semibold">{accountLabel}</Link></nav>}
     </header>
     {admin && <div className="border-b border-border bg-secondary px-4 py-2 text-right"><Link to="/dashboard" className="text-sm font-bold text-primary">Admin dashboard →</Link></div>}
     <main className="min-w-0 pb-24 lg:pb-0">{children}</main>
