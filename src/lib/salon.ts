@@ -24,7 +24,7 @@ export type ContentMap = { business: Business; appearance: Appearance; visitRewa
 export const defaults: ContentMap = {
   business: { name: "Sachin Family Saloon", address: "City Center, Silvassa - Vapi Rd, opp. Union Bank of India, Amli Industrial Estate, Silvassa, Dadra and Nagar Haveli and Daman and Diu 396230", phone: "+919173414508", displayPhone: "091734 14508", email: "sachinsfamilysaloonsilvass@gmail.com", rating: "5.0", reviewCount: 345, hours: "Monday–Sunday · 9:00 AM–10:00 PM" },
   appearance: { theme: "gold", logoUrl: "", instagramUrl: "", facebookUrl: "" },
-  visitReward: { visitsRequired: 6, discountPercent: 10 },
+  visitReward: { visitsRequired: 6, discountPercent: 15 },
   stylists: [],
   messageTemplates: [{ name: "Appointment confirmation", text: "Hello! Your appointment at Sachin Family Saloon is confirmed for [date and time]. We look forward to seeing you." }, { name: "Festival greeting", text: "Happy [festival] from Sachin Family Saloon! Message us for our current festive offers." }, { name: "Thank you", text: "Thank you for visiting Sachin Family Saloon! We hope you enjoyed your visit. We would love your feedback on Google." }],
   services: [

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isValidVisitReward } from "./visit-reward";
 
-test("accepts a 10% reward after 6 completed visits", () => {
-  assert.equal(isValidVisitReward({ visitsRequired: 6, discountPercent: 10 }), true);
+test("accepts a 15% reward after 6 completed visits", () => {
+  assert.equal(isValidVisitReward({ visitsRequired: 6, discountPercent: 15 }), true);
 });
 
 test("rejects visit rewards outside valid visit and percentage ranges", () => {
