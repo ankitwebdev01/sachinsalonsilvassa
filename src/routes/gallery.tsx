@@ -3,6 +3,8 @@ import { useState } from "react";
 import { SectionTitle, SiteShell } from "@/components/salon/SiteShell";
 import { useSalonContent } from "@/components/salon/Content";
 import { Button } from "@/components/ui/button";
+import { SalonImage } from "@/components/salon/SalonImage";
+import { defaults } from "@/lib/salon";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -42,7 +44,7 @@ function GalleryPage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {shown.map((p, i) => (
             <figure key={`${p.imageUrl}-${i}`} className="min-w-0">
-              <img src={p.imageUrl} alt={p.caption || `${p.occasion} look at Sachin Family Saloon`} loading="lazy" className="aspect-[4/5] w-full rounded-lg object-cover" />
+              <SalonImage src={p.imageUrl} fallbackSrc={defaults.gallery[i % defaults.gallery.length]?.imageUrl} alt={p.caption || `${p.occasion} look at Sachin Family Saloon`} loading="lazy" className="aspect-[4/5] w-full rounded-lg object-cover" />
               {p.caption && <figcaption className="mt-2 text-xs text-muted-foreground">{p.caption}</figcaption>}
             </figure>
           ))}

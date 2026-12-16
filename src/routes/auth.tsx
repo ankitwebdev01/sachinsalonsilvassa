@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import logoSrc from "@/assets/sachin-salon-logo.png";
+import { SalonImage } from "@/components/salon/SalonImage";
 
 const logo = { url: logoSrc };
 
@@ -103,7 +104,7 @@ function AuthPage() {
   return <main className="grid min-h-screen place-items-center bg-secondary px-4 py-8">
     <div className="w-full max-w-md rounded-lg bg-card p-6 shadow-xl sm:p-7">
       <a href="/" className="mb-6 flex items-center gap-3">
-        <img src={content.appearance.logoUrl || logo.url} alt={`${content.business.name} logo`} className="h-12 w-12 rounded-full object-contain" />
+        <SalonImage src={content.appearance.logoUrl || logo.url} fallbackSrc={logo.url} alt={`${content.business.name} logo`} className="h-12 w-12 rounded-full object-contain" />
         <span className="font-extrabold">{content.business.name}</span>
       </a>
       <h1 className="text-2xl font-extrabold">{mode === "signin" ? "Sign in to your account" : mode === "signup" ? "Create your account" : "Reset your password"}</h1>

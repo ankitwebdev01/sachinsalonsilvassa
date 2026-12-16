@@ -7,6 +7,7 @@ const logo = { url: logoSrc };
 import { supabase } from "@/integrations/supabase/client";
 import { whatsappUrl } from "@/lib/salon";
 import { useSalonContent } from "@/components/salon/Content";
+import { SalonImage } from "@/components/salon/SalonImage";
 
 const nav = [["Services", "/services"], ["Products", "/products"], ["Salons", "/salons"], ["Gallery", "/gallery"], ["Membership", "/membership"], ["Academy", "/academy"]] as const;
 
@@ -36,7 +37,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 sm:px-6 lg:flex">
         <Link to="/" className="flex min-w-0 items-center gap-3 lg:mr-8">
-          <img src={displayLogo} alt={`${business.name} logo`} className="h-11 w-11 shrink-0 rounded-full object-contain" onError={(event) => { event.currentTarget.src = logo.url; }} />
+          <SalonImage src={displayLogo} fallbackSrc={logo.url} alt={`${business.name} logo`} className="h-11 w-11 shrink-0 rounded-full object-contain" />
           <span className="truncate text-sm font-extrabold uppercase tracking-wide">{business.name}</span>
         </Link>
         <nav className="hidden items-center gap-7 lg:flex">
@@ -55,7 +56,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <main className="min-w-0 pb-24 lg:pb-0">{children}</main>
     <footer className="border-t border-border bg-ink text-ink-foreground">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
-        <div><span className="mb-4 inline-grid rounded-full bg-background p-2"><img src={displayLogo} alt={`${business.name} logo`} className="h-14 w-14 rounded-full object-contain" onError={(event) => { event.currentTarget.src = logo.url; }} /></span><p className="max-w-xs text-sm text-ink-muted">Professional hair, beauty and grooming care for women, men and families in Silvassa.</p></div>
+        <div><span className="mb-4 inline-grid rounded-full bg-background p-2"><SalonImage src={displayLogo} fallbackSrc={logo.url} alt={`${business.name} logo`} className="h-14 w-14 rounded-full object-contain" /></span><p className="max-w-xs text-sm text-ink-muted">Professional hair, beauty and grooming care for women, men and families in Silvassa.</p></div>
         <div><h2 className="mb-4 text-sm font-bold uppercase">Visit us</h2><p className="text-sm leading-6 text-ink-muted">{business.address}</p><p className="mt-2 text-sm text-ink-muted">{business.hours}</p></div>
         <div className="min-w-0"><h2 className="mb-4 text-sm font-bold uppercase">Contact</h2><a className="text-xl font-bold" href={whatsappUrl()} target="_blank" rel="noreferrer">{business.displayPhone}</a><a className="mt-3 flex min-w-0 items-start gap-2 text-sm text-ink-muted hover:text-ink-foreground" href={`mailto:${business.email}`}><Mail className="mt-0.5 h-4 w-4 shrink-0"/><span className="min-w-0 break-all">{business.email}</span></a><div className="mt-5 flex items-center gap-2"><a href={whatsappUrl()} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground"><MessageCircle className="h-5 w-5"/></a>{appearance.instagramUrl ? <a href={appearance.instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" className="grid h-10 w-10 place-items-center rounded-full border border-ink-border text-ink-foreground"><Instagram className="h-5 w-5"/></a> : <span aria-label="Instagram link coming soon" title="Instagram link coming soon" className="grid h-10 w-10 place-items-center rounded-full border border-ink-border text-ink-muted opacity-60"><Instagram className="h-5 w-5"/></span>}{appearance.facebookUrl ? <a href={appearance.facebookUrl} target="_blank" rel="noreferrer" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full border border-ink-border text-ink-foreground"><Facebook className="h-5 w-5"/></a> : <span aria-label="Facebook link coming soon" title="Facebook link coming soon" className="grid h-10 w-10 place-items-center rounded-full border border-ink-border text-ink-muted opacity-60"><Facebook className="h-5 w-5"/></span>}</div></div>
       </div>

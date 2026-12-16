@@ -49,10 +49,10 @@ function blank(fields: Field[]): Row {
   return Object.fromEntries(fields.map((f) => [f.key, f.kind === "toggle" ? false : f.kind === "number" ? 0 : f.kind === "lines" ? [""] : f.kind === "select" ? f.options?.[0] ?? "" : ""]));
 }
 
-function FieldInput({ field, value, onChange }: { field: Field; value: unknown; onChange: (v: unknown) => void }) {
+function FieldInput({ field, value, onChange, onBusyChange }: { field: Field; value: unknown; onChange: (v: unknown) => void; onBusyChange?: (busy: boolean) => void }) {
   const cls = field.wide ? "sm:col-span-2" : "";
   let input;
-  if (field.kind === "image") return <div className={`min-w-0 ${cls}`}><span className="mb-2 block text-xs font-bold">{field.label}</span><ImageUpload label={field.label} value={String(value ?? "")} onChange={onChange} /></div>;
+  if (field.kind === "image") return <div className={`min-w-0 ${cls}`}><span className="mb-2 block text-xs font-bold">{field.label}</span><ImageUpload label={field.label} value={String(value ?? "")} onChange={onChange} onBusyChange={onBusyChange} /></div>;
   if (field.kind === "toggle") input = <input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-primary" />;
   else if (field.kind === "textarea") input = <Textarea value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />;
   else if (field.kind === "lines") input = <Textarea value={Array.isArray(value) ? value.join("\n") : ""} onChange={(e) => onChange(e.target.value.split("\n"))} />;
@@ -67,6 +67,7 @@ function Dashboard() {
   const [active, setActive] = useState("business");
   const [draft, setDraft] = useState<unknown>(defaults.business);
   const [status, setStatus] = useState("");
+  const [pendingUploads, setPendingUploads] = useState(0);
 
   useEffect(() => {
     loadContent().then((c) => { setContent(c); setDraft(c.business); });
@@ -74,6 +75,7 @@ function Dashboard() {
 
   function pick(key: string) { setActive(key); setStatus(""); if (!["sales", "appointments", "messages"].includes(key)) setDraft(structuredClone(content[key as keyof ContentMap])); }
   async function save() {
+    if (pendingUploads > 0) { setStatus("Wait for photo uploads to finish before saving."); return; }
     const def = lists[active];
     if (active === "academyPlans" && (draft as Row[]).some((p) => !p["imageUrl"])) { setStatus("Every Academy course needs a photo."); return; }
     if (active === "visitReward") {
@@ -100,7 +102,7 @@ function Dashboard() {
       </header>
       <div className="mx-auto grid max-w-7xl gap-5 px-4 py-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="flex gap-1 overflow-x-auto rounded-lg bg-card p-3 lg:block">
-          {tabs.map(([k, label]) => <Button key={k} variant={active === k ? "secondary" : "ghost"} className="shrink-0 justify-start lg:w-full" onClick={() => pick(k)}>{label}</Button>)}
+          {tabs.map(([k, label]) => <Button key={k} variant={active === k ? "secondary" : "ghost"} className="shrink-0 justify-start lg:w-full" disabled={pendingUploads > 0} onClick={() => pick(k)}>{label}</Button>)}
         </aside>
         <div className="min-w-0">
           {["sales", "appointments", "messages"].includes(active) ? (
@@ -109,21 +111,22 @@ function Dashboard() {
             <section className="rounded-lg bg-card p-5">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                 <div className="min-w-0"><h2 className="truncate text-xl font-extrabold">{listDef?.label ?? objDef?.label}</h2><p className="text-xs text-muted-foreground"></p></div>
-                <Button onClick={save}><Save />Save</Button>
+                <Button onClick={save} disabled={pendingUploads > 0}><Save />{pendingUploads > 0 ? "Uploading…" : "Save"}</Button>
               </div>
               {status && <p className="mt-3 text-sm font-semibold text-primary">{status}</p>}
-              {objDef && <div className="mt-5 grid gap-4 sm:grid-cols-2">{objDef.fields.map((f) => <FieldInput key={f.key} field={f} value={obj[f.key]} onChange={(v) => setDraft({ ...obj, [f.key]: v })} />)}</div>}
+              {pendingUploads > 0 && <p className="mt-3 text-sm text-muted-foreground">Please wait for all photo uploads to finish before saving.</p>}
+              {objDef && <div className="mt-5 grid gap-4 sm:grid-cols-2">{objDef.fields.map((f) => <FieldInput key={f.key} field={f} value={obj[f.key]} onChange={(v) => setDraft((current) => current && typeof current === "object" ? { ...current, [f.key]: v } : current)} onBusyChange={(busy) => setPendingUploads((count) => Math.max(0, count + (busy ? 1 : -1)))} />)}</div>}
               {listDef && (
                 <div className="mt-5 space-y-4">
                   {active === "gallery" && <p className="text-sm text-muted-foreground">Choose an occasion (Diwali, Dussehra, Teej…) for each photo — the website shows a button for every occasion you use.</p>}
                   {rows.map((row, index) => (
                     <article key={`${active}-${index}`} className="border-b border-border py-4">
                       <p className="mb-3 text-xs font-bold uppercase text-muted-foreground">{listDef.item} {index + 1}</p>
-                      <div className="grid gap-3 sm:grid-cols-2">{listDef.fields.map((f) => <FieldInput key={f.key} field={f} value={row[f.key]} onChange={(v) => setDraft(rows.map((r, i) => (i === index ? { ...r, [f.key]: v } : r)))} />)}</div>
-                      <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" size="icon" title="Move up" aria-label={`Move ${listDef.item} ${index + 1} up`} disabled={index === 0} onClick={() => { const next = [...rows]; const other = next[index - 1]; const current = next[index]; if (other && current) { next[index - 1] = current; next[index] = other; setDraft(next); } }}><ArrowUp /></Button><Button variant="outline" size="icon" title="Move down" aria-label={`Move ${listDef.item} ${index + 1} down`} disabled={index === rows.length - 1} onClick={() => { const next = [...rows]; const other = next[index + 1]; const current = next[index]; if (other && current) { next[index + 1] = current; next[index] = other; setDraft(next); } }}><ArrowDown /></Button><Button variant="ghost" onClick={() => setDraft(rows.filter((_, i) => i !== index))}><Trash2 />Remove {listDef.item}</Button></div>
+                      <div className="grid gap-3 sm:grid-cols-2">{listDef.fields.map((f) => <FieldInput key={f.key} field={f} value={row[f.key]} onChange={(v) => setDraft((current) => Array.isArray(current) ? current.map((item, i) => i === index && item && typeof item === "object" ? { ...item, [f.key]: v } : item) : current)} onBusyChange={(busy) => setPendingUploads((count) => Math.max(0, count + (busy ? 1 : -1)))} />)}</div>
+                      <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" size="icon" title="Move up" aria-label={`Move ${listDef.item} ${index + 1} up`} disabled={index === 0 || pendingUploads > 0} onClick={() => { const next = [...rows]; const other = next[index - 1]; const current = next[index]; if (other && current) { next[index - 1] = current; next[index] = other; setDraft(next); } }}><ArrowUp /></Button><Button variant="outline" size="icon" title="Move down" aria-label={`Move ${listDef.item} ${index + 1} down`} disabled={index === rows.length - 1 || pendingUploads > 0} onClick={() => { const next = [...rows]; const other = next[index + 1]; const current = next[index]; if (other && current) { next[index + 1] = current; next[index] = other; setDraft(next); } }}><ArrowDown /></Button><Button variant="ghost" disabled={pendingUploads > 0} onClick={() => setDraft(rows.filter((_, i) => i !== index))}><Trash2 />Remove {listDef.item}</Button></div>
                     </article>
                   ))}
-                  <Button variant="outline" onClick={() => { if (listDef.max && rows.length >= listDef.max) { setStatus(`You can add up to ${listDef.max}.`); return; } setDraft([...rows, blank(listDef.fields)]); }}><Plus />Add {listDef.item}</Button>
+                  <Button variant="outline" disabled={pendingUploads > 0} onClick={() => { if (listDef.max && rows.length >= listDef.max) { setStatus(`You can add up to ${listDef.max}.`); return; } setDraft([...rows, blank(listDef.fields)]); }}><Plus />Add {listDef.item}</Button>
                 </div>
               )}
             </section>
